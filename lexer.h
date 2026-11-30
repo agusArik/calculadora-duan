@@ -1,5 +1,8 @@
+#ifndef LEXER_H
+#define LEXER_H
+
+#include <stddef.h>
 #include <string.h>
-#define MAX_TOKENS 256
 
 typedef struct string {
   char *data;
@@ -35,3 +38,5 @@ typedef struct Lexer {
   char *start;
   char *current;
 } Lexer;
+
+#endif

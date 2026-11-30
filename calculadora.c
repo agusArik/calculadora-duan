@@ -1,6 +1,6 @@
-#include "lexer.c"
 #include <stddef.h>
 #include <stdio.h>
+#include <string.h>
 
 int main(void) {
   char entrada[256];

@@ -22,6 +22,7 @@ static Token addToken(Lexer *lexer, TokenType tipo) {
 };
 
 Token nextToken(Lexer *lexer) {
+  // esta parte es un automata finito determinista
   while (!isAtEnd(lexer) && isspace(peek(lexer))) {
     advance(lexer);
   }
@@ -79,7 +80,7 @@ Token nextToken(Lexer *lexer) {
   return addToken(lexer, TokenType_Error);
 }
 
-static const char *tokenName(TokenType tipo) {
+const char *tokenName(TokenType tipo) {
   switch (tipo) {
   case TokenType_Error:
     return "ERROR";
