@@ -1,19 +1,19 @@
 #include "lexer.h"
 #include <ctype.h>
 
-static char pico(Lexer *lexer) {
+static char peek(Lexer *lexer) {
   return *lexer->current;
-} // mira el token actual
+} // mira el token actual sin consumirlo
 
-static char avanzar(Lexer *lexer) {
+static char advance(Lexer *lexer) {
   char c = *lexer->current;
   lexer->current++;
   return c;
 }
 
-static int es_fin(Lexer *lexer) { return *lexer->current == '\0'; }
+static int isAtEnd(Lexer *lexer) { return *lexer->current == '\0'; }
 
-static Token crear_token(Lexer *lexer, TokenType tipo) {
+static Token addToken(Lexer *lexer, TokenType tipo) {
   Token token;
   token.tipo = tipo;
   token.lexema.data = lexer->start;
@@ -21,65 +21,65 @@ static Token crear_token(Lexer *lexer, TokenType tipo) {
   return token;
 };
 
-Token siguiente_token(Lexer *lexer) {
-  while (!es_fin(lexer) && isspace(pico(lexer))) {
-    avanzar(lexer);
+Token nextToken(Lexer *lexer) {
+  while (!isAtEnd(lexer) && isspace(peek(lexer))) {
+    advance(lexer);
   }
   lexer->start = lexer->current;
 
-  if (es_fin(lexer)) {
-    return crear_token(lexer, TokenType_EOF);
+  if (isAtEnd(lexer)) {
+    return addToken(lexer, TokenType_EOF);
   }
 
-  char c = avanzar(lexer);
+  char c = advance(lexer);
 
   if (isdigit(c)) {
-    while (!es_fin(lexer) && isdigit(pico(lexer))) {
-      avanzar(lexer);
+    while (!isAtEnd(lexer) && isdigit(peek(lexer))) {
+      advance(lexer);
     }
-    if (!es_fin(lexer) && pico(lexer) == '.') {
-      avanzar(lexer);
-      while (!es_fin(lexer) && isdigit(pico(lexer))) {
-        avanzar(lexer);
+    if (!isAtEnd(lexer) && peek(lexer) == '.') {
+      advance(lexer);
+      while (!isAtEnd(lexer) && isdigit(peek(lexer))) {
+        advance(lexer);
       }
     }
-    return crear_token(lexer, TokenType_Number);
+    return addToken(lexer, TokenType_Number);
   }
 
   if (isalpha(c) || c == '_') {
-    while (!es_fin(lexer) && (isalnum(pico(lexer)) || pico(lexer) == '_')) {
-      avanzar(lexer);
+    while (!isAtEnd(lexer) && (isalnum(peek(lexer)) || peek(lexer) == '_')) {
+      advance(lexer);
     }
-    return crear_token(lexer, TokenType_Ident);
+    return addToken(lexer, TokenType_Ident);
   }
 
   switch (c) {
   case '+':
-    return crear_token(lexer, TokenType_Plus);
+    return addToken(lexer, TokenType_Plus);
   case '-':
-    return crear_token(lexer, TokenType_Minus);
+    return addToken(lexer, TokenType_Minus);
   case '*':
-    return crear_token(lexer, TokenType_Star);
+    return addToken(lexer, TokenType_Star);
   case '/':
-    return crear_token(lexer, TokenType_Slash);
+    return addToken(lexer, TokenType_Slash);
   case '%':
-    return crear_token(lexer, TokenType_Percent);
+    return addToken(lexer, TokenType_Percent);
   case '^':
-    return crear_token(lexer, TokenType_Caret);
+    return addToken(lexer, TokenType_Caret);
   case '=':
-    return crear_token(lexer, TokenType_Equals);
+    return addToken(lexer, TokenType_Equals);
   case '(':
-    return crear_token(lexer, TokenType_OpenParenthesis);
+    return addToken(lexer, TokenType_OpenParenthesis);
   case ')':
-    return crear_token(lexer, TokenType_CloseParenthesis);
+    return addToken(lexer, TokenType_CloseParenthesis);
   case ',':
-    return crear_token(lexer, TokenType_Comma);
+    return addToken(lexer, TokenType_Comma);
   }
 
-  return crear_token(lexer, TokenType_Error);
+  return addToken(lexer, TokenType_Error);
 }
 
-static const char *nombre_token(TokenType tipo) {
+static const char *tokenName(TokenType tipo) {
   switch (tipo) {
   case TokenType_Error:
     return "ERROR";

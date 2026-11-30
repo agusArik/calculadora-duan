@@ -1,4 +1,4 @@
-#include "lexer.h"
+#include "lexer.c"
 #include <stddef.h>
 #include <stdio.h>
 
@@ -16,8 +16,8 @@ int main(void) {
   Lexer lexer = {.start = entrada, .current = entrada};
   Token token;
   do {
-    token = siguiente_token(&lexer);
-    printf("%-12s '%.*s'\n", nombre_token(token.tipo), (int)token.lexema.count,
+    token = nextToken(&lexer);
+    printf("%-12s '%.*s'\n", tokenName(token.tipo), (int)token.lexema.count,
            token.lexema.data);
   } while (token.tipo != TokenType_EOF);
 
