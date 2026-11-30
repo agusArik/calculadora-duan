@@ -5,8 +5,8 @@
 
 typedef enum {
   ExprKind_Binary,
-  // ExprKind_Unary,
-  // ExprKind_Literal,
+  ExprKind_Unary,
+  ExprKind_Literal,
   // ExprKind_Grouping,
   // ...
 } ExprKind;
@@ -21,12 +21,20 @@ struct Expr {
       Token op;
       Expr *right;
     } binary;
-    // struct { ... } unary;
-    // struct { ... } literal;
+    struct {
+        Token op;
+        Expr *operand;
+    } unary;
+    struct {
+        double value;
+    } literal;
   } as;
 };
 
 Expr *newBinary(Expr *left, Token op, Expr *right);
+Expr *newUnary(Token op, Expr *operand);
+Expr *newLiteral(double value);
+void printExpr(Expr *expr);
 void  freeExpr(Expr *expr);
 
 #endif
