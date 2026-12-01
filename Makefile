@@ -9,6 +9,6 @@ calculadora: $(OBJS)
 	$(CC) $(CFLAGS) -c $<
 
 clean:
-	rm -f calculadora *.o
+	rm -f calculadora calculadora.exe *.o
 
 .PHONY: clean

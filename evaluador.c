@@ -2,6 +2,14 @@
 #include <math.h>
 #include <stdlib.h>
 
+// En Windows (MinGW) con -std=c11, math.h puede no definir M_PI ni M_E.
+#ifndef M_PI
+#define M_PI 3.14159265358979323846
+#endif
+#ifndef M_E
+#define M_E 2.71828182845904523536
+#endif
+
 static int nombre_igual(string a, const char *b) {
   return strlen(b) == a.count && memcmp(a.data, b, a.count) == 0;
 }

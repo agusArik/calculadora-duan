@@ -30,6 +30,49 @@ En macOS, con las herramientas de línea de comandos de Xcode:
 xcode-select --install
 ```
 
+### Windows
+
+La forma más simple es usar **MSYS2**, que trae `gcc`, `make` y una terminal
+parecida a la de Linux.
+
+1. Descargá e instalá MSYS2 desde <https://www.msys2.org>.
+2. Abrí la terminal **MSYS2 UCRT64** (desde el menú Inicio).
+3. Instalá el compilador y `make`:
+
+   ```bash
+   pacman -S mingw-w64-ucrt-x86_64-gcc make
+   ```
+
+4. Andá a la carpeta del proyecto. En MSYS2 los discos se ven como `/c`,
+   `/d`, etc. Por ejemplo, si el proyecto está en
+   `C:\Users\tu_usuario\calculadora-duan`:
+
+   ```bash
+   cd /c/Users/tu_usuario/calculadora-duan
+   ```
+
+5. A partir de acá seguí las secciones [Compilar](#compilar),
+   [Ejecutar](#ejecutar) y [Limpiar](#limpiar) igual que en Linux, siempre
+   dentro de la terminal MSYS2 UCRT64.
+
+Notas para Windows:
+
+- El ejecutable se llama `calculadora.exe`. Desde MSYS2 se corre igual, con
+  `./calculadora`.
+- `make clean` usa `rm`, que existe en MSYS2 pero no en `cmd` ni en
+  PowerShell. Corré `make` y `make clean` desde la terminal de MSYS2.
+- Si lo ejecutás desde `cmd` o PowerShell y ves símbolos raros en lugar de
+  las líneas del árbol o los acentos, cambiá la consola a UTF-8 antes de
+  correrlo:
+
+  ```bash
+  chcp 65001
+  ```
+
+**Alternativa: WSL.** Si tenés WSL (Windows Subsystem for Linux) con Ubuntu,
+abrí la terminal de Ubuntu y seguí las instrucciones de Debian/Ubuntu de
+arriba: ahí todo funciona exactamente igual que en Linux.
+
 ## Compilar
 
 Desde la carpeta del proyecto:
@@ -85,7 +128,7 @@ Escribí una expresión y apretá Enter. Para salir, escribí `salir` o apretá
 
 ## Limpiar
 
-Borra el ejecutable y los archivos `.o`:
+Borra el ejecutable (`calculadora` o `calculadora.exe`) y los archivos `.o`:
 
 ```bash
 make clean
