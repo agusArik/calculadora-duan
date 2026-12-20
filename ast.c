@@ -37,6 +37,12 @@ Expr *newLiteral(double value) {
   return expr;
 }
 
+Expr *newGrouping(Expr *expresion) {
+  Expr *expr = allocExpr(ExprKind_Grouping);
+  expr->as.grouping.expresion = expresion;
+  return expr;
+}
+
 void printExpr(Expr *expr) {
   if (expr == NULL) {
     printf("(vacío)");
@@ -59,9 +65,13 @@ void printExpr(Expr *expr) {
     printf(")");
     break;
   case ExprKind_Literal:
-    printf("%g ", expr->as.literal.value);
+    printf("%g", expr->as.literal.value);
     break;
-    // case ExprKind_Grouping: "(group " + hijo + ")"
+  case ExprKind_Grouping:
+    printf("(group ");
+    printExpr(expr->as.grouping.expresion);
+    printf(")");
+    break;
   }
 }
 
@@ -79,6 +89,9 @@ void freeExpr(Expr *expr) {
     freeExpr(expr->as.unary.operand);
     break;
   case ExprKind_Literal:
+    break;
+  case ExprKind_Grouping:
+    freeExpr(expr->as.grouping.expresion);
     break;
   }
 

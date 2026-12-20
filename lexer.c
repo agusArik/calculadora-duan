@@ -19,7 +19,7 @@ static Token addToken(Lexer *lexer, TokenType tipo) {
   token.lexema.data = lexer->start;
   token.lexema.count = (size_t)(lexer->current - lexer->start);
   return token;
-};
+}
 
 Token nextToken(Lexer *lexer) {
   // esta parte es un automata finito determinista

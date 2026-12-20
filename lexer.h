@@ -5,7 +5,7 @@
 #include <string.h>
 
 typedef struct string {
-  char *data;
+  const char *data;
   size_t count;
 } string;
 
@@ -35,8 +35,11 @@ typedef struct Token {
 } Token;
 
 typedef struct Lexer {
-  char *start;
-  char *current;
+  const char *start;
+  const char *current;
 } Lexer;
+
+Token nextToken(Lexer *lexer);
+const char *tokenName(TokenType tipo);
 
 #endif
