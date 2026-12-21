@@ -1,4 +1,5 @@
-#include "lexer.h"
+#include "ast.h"
+#include "parser.h"
 #include <stddef.h>
 #include <stdio.h>
 #include <string.h>
@@ -12,6 +13,7 @@ int main(void) {
   for (;;) {
     printf("> ");
     fflush(stdout);
+
     if (fgets(entrada, sizeof(entrada), stdin) == NULL)
       break;
     size_t len = strlen(entrada);
@@ -22,13 +24,12 @@ int main(void) {
       break;
     if (entrada[0] == '\0')
       continue;
-    Lexer lexer = {.start = entrada, .current = entrada};
-    Token token;
-    do {
-      token = nextToken(&lexer);
-      printf("%-12s '%.*s'\n", tokenName(token.tipo), (int)token.lexema.count,
-             token.lexema.data);
-    } while (token.tipo != TokenType_EOF);
+
+    Expr *arbol = parsear(entrada);
+    if (arbol != NULL)
+      printExpr(arbol);
+    printf("\n");
+    freeExpr(arbol);
   }
 
   return 0;

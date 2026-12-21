@@ -10,7 +10,7 @@ typedef enum {
   ExprKind_Grouping,
 } ExprKind;
 
-typedef struct Expr Expr;   // declaración adelantada: Expr se usa a sí mismo
+typedef struct Expr Expr;
 
 struct Expr {
   ExprKind kind;
@@ -22,17 +22,18 @@ struct Expr {
     } binary;
 
     struct {
-        Token op;
-        Expr *operand;
+      Token op;
+      Expr *operand;
     } unary;
 
     struct {
-        double value;
+      double value;
     } literal;
 
     struct {
-        Expr *expresion;
+      Expr *expresion;
     } grouping;
+
   } as;
 };
 

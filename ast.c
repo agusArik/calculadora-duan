@@ -2,9 +2,10 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-// reserva un nodo y le pone su tipo; la usan todos los constructores
+// Reserva un nodo y le pone su tipo; la usan todos los constructores.
 static Expr *allocExpr(ExprKind kind) {
-  Expr *expr = malloc(sizeof *expr);
+  Expr *expr = malloc(sizeof *expr); // sizeof *expr: no se desincroniza si
+                                     // cambia el tipo del puntero
   if (expr == NULL) {
     fprintf(stderr, "sin memoria\n");
     exit(1);
@@ -43,18 +44,20 @@ Expr *newGrouping(Expr *expresion) {
   return expr;
 }
 
+// Notación prefija: cada nodo con hijos se imprime como (nombre hijos...),
 void printExpr(Expr *expr) {
-  if (expr == NULL) {
+  if (expr == NULL) { // puede pasar en un árbol armado a medias por un error
     printf("(vacío)");
     return;
   }
 
   switch (expr->kind) {
   case ExprKind_Binary:
+    // El lexema no termina en '\0': %.*s imprime exactamente count caracteres.
     printf("(%.*s ", (int)expr->as.binary.op.lexema.count,
            expr->as.binary.op.lexema.data);
     printExpr(expr->as.binary.left);
-    printf(" ");
+    printf(" "); // el separador entre hijos lo imprime el padre
     printExpr(expr->as.binary.right);
     printf(")");
     break;
@@ -75,7 +78,7 @@ void printExpr(Expr *expr) {
   }
 }
 
-// libera el nodo y todo su subárbol
+// Recorrido en POSTORDEN: primero los hijos, después el nodo.
 void freeExpr(Expr *expr) {
   if (expr == NULL)
     return;
@@ -89,7 +92,7 @@ void freeExpr(Expr *expr) {
     freeExpr(expr->as.unary.operand);
     break;
   case ExprKind_Literal:
-    break;
+    break; // sin hijos, pero el case queda explícito (y evita el warning)
   case ExprKind_Grouping:
     freeExpr(expr->as.grouping.expresion);
     break;

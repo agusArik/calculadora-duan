@@ -1,7 +1,7 @@
 #ifndef LEXER_H
 #define LEXER_H
 
-#include <stddef.h>
+#include <stddef.h> // size_t
 #include <string.h>
 
 typedef struct string {
@@ -18,7 +18,8 @@ enum {
   TokenType_Ident,
   TokenType_Number,
   TokenType_Plus,
-  TokenType_Minus,
+  TokenType_Minus, // el lexer no distingue resta de negación: lo decide el
+                   // parser
   TokenType_Star,
   TokenType_Slash,
   TokenType_Percent,

@@ -1,18 +1,19 @@
 #include "lexer.h"
 #include <ctype.h>
 
-static char peek(Lexer *lexer) {
-  return *lexer->current;
-} // mira el token actual sin consumirlo
+// mira el carácter actual sin consumirlo
+static char peek(Lexer *lexer) { return *lexer->current; }
 
+// devuelve el carácter actual y avanza al siguiente
 static char advance(Lexer *lexer) {
   char c = *lexer->current;
-  lexer->current++;
+  lexer->current++; // aritmética de punteros: en char * avanza un carácter
   return c;
 }
 
 static int isAtEnd(Lexer *lexer) { return *lexer->current == '\0'; }
 
+// Arma el token con el texto entre start y current.
 static Token addToken(Lexer *lexer, TokenType tipo) {
   Token token;
   token.tipo = tipo;
@@ -21,8 +22,10 @@ static Token addToken(Lexer *lexer, TokenType tipo) {
   return token;
 }
 
+// Es un autómata finito determinista: cada while es un estado que se repite.
+// No hay recursión porque la gramática léxica no anida (un número nunca
+// contiene otro número).
 Token nextToken(Lexer *lexer) {
-  // esta parte es un automata finito determinista
   while (!isAtEnd(lexer) && isspace(peek(lexer))) {
     advance(lexer);
   }
@@ -47,6 +50,7 @@ Token nextToken(Lexer *lexer) {
     return addToken(lexer, TokenType_Number);
   }
 
+  // IDENT = LETRA ( LETRA | DIGITO )*
   if (isalpha(c) || c == '_') {
     while (!isAtEnd(lexer) && (isalnum(peek(lexer)) || peek(lexer) == '_')) {
       advance(lexer);
