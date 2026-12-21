@@ -1,3 +1,5 @@
 calculadora
 *.o
 *.md
+*.pdf
+*.typ

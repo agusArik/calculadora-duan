@@ -41,6 +41,6 @@ Expr *newUnary(Token op, Expr *operand);
 Expr *newLiteral(double value);
 Expr *newGrouping(Expr *expresion);
 void printExpr(Expr *expr);
-void  freeExpr(Expr *expr);
+void freeExpr(Expr *expr);
 
 #endif
