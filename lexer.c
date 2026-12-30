@@ -13,6 +13,13 @@ static char advance(Lexer *lexer) {
 
 static int isAtEnd(Lexer *lexer) { return *lexer->current == '\0'; }
 
+// Las funciones de ctype.h exigen un valor de unsigned char: con un char
+// negativo (cualquier byte de 'ñ' o '×' en UTF-8) el resultado es indefinido.
+static int esEspacio(char c) { return isspace((unsigned char)c); }
+static int esDigito(char c) { return isdigit((unsigned char)c); }
+static int esLetra(char c) { return isalpha((unsigned char)c); }
+static int esAlfanumerico(char c) { return isalnum((unsigned char)c); }
+
 // Arma el token con el texto entre start y current.
 static Token addToken(Lexer *lexer, TokenType tipo) {
   Token token;
@@ -26,7 +33,7 @@ static Token addToken(Lexer *lexer, TokenType tipo) {
 // No hay recursión porque la gramática léxica no anida (un número nunca
 // contiene otro número).
 Token nextToken(Lexer *lexer) {
-  while (!isAtEnd(lexer) && isspace(peek(lexer))) {
+  while (!isAtEnd(lexer) && esEspacio(peek(lexer))) {
     advance(lexer);
   }
   lexer->start = lexer->current;
@@ -37,13 +44,13 @@ Token nextToken(Lexer *lexer) {
 
   char c = advance(lexer);
 
-  if (isdigit(c)) {
-    while (!isAtEnd(lexer) && isdigit(peek(lexer))) {
+  if (esDigito(c)) {
+    while (!isAtEnd(lexer) && esDigito(peek(lexer))) {
       advance(lexer);
     }
     if (!isAtEnd(lexer) && peek(lexer) == '.') {
       advance(lexer);
-      while (!isAtEnd(lexer) && isdigit(peek(lexer))) {
+      while (!isAtEnd(lexer) && esDigito(peek(lexer))) {
         advance(lexer);
       }
     }
@@ -51,8 +58,8 @@ Token nextToken(Lexer *lexer) {
   }
 
   // IDENT = LETRA ( LETRA | DIGITO )*
-  if (isalpha(c) || c == '_') {
-    while (!isAtEnd(lexer) && (isalnum(peek(lexer)) || peek(lexer) == '_')) {
+  if (esLetra(c) || c == '_') {
+    while (!isAtEnd(lexer) && (esAlfanumerico(peek(lexer)) || peek(lexer) == '_')) {
       advance(lexer);
     }
     return addToken(lexer, TokenType_Ident);
@@ -81,6 +88,12 @@ Token nextToken(Lexer *lexer) {
     return addToken(lexer, TokenType_Comma);
   }
 
+  // En UTF-8 un carácter como '×' ocupa varios bytes, y los de continuación
+  // empiezan con los bits 10. Se consumen todos para que el mensaje de error
+  // muestre el carácter entero.
+  while (((unsigned char)peek(lexer) & 0xC0) == 0x80) {
+    advance(lexer);
+  }
   return addToken(lexer, TokenType_Error);
 }
 

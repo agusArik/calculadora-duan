@@ -49,7 +49,9 @@ Los errores van a `stderr` y los resultados a `stdout`.
 ├── lexer.h/.c      # caracteres → tokens
 ├── parser.h/.c     # tokens → árbol (descenso recursivo)
 ├── ast.h/.c        # nodos del árbol, printExpr y freeExpr
-└── eval.h/.c       # árbol → número
+├── eval.h/.c       # árbol → número
+├── gui/            # ventana en Qt (C++); usa el mismo lexer, parser, AST y eval
+└── CMakeLists.txt  # compila las dos versiones: terminal y ventana
 ```
 
 ```
@@ -168,6 +170,30 @@ Lee una expresión por línea hasta `salir` o fin de archivo. También acepta en
 ```sh
 echo "2 ^ 10" | ./calculadora
 ```
+
+## Versión gráfica (Qt)
+
+Una ventana con teclado, resultado y el AST dibujado como árbol. Está escrita en C++ con Qt 6 Widgets y llama a las mismas funciones de C (`parsearConError`, `eval`, `freeExpr`).
+
+Requisitos: CMake 3.16 o posterior, un compilador de C++17 y Qt 6.
+
+| Sistema | Instalar dependencias |
+|---|---|
+| Debian / Ubuntu / WSL | `sudo apt install build-essential cmake qt6-base-dev` |
+| NixOS | `nix-shell -p gcc cmake qt6.qtbase` |
+| MSYS2 UCRT64 | `pacman -S mingw-w64-ucrt-x86_64-{gcc,cmake,ninja,qt6-base}` |
+
+Compilar y ejecutar:
+
+```sh
+cmake -S . -B build
+cmake --build build
+./build/calculadora-qt
+```
+
+CMake también compila la versión de terminal, en `build/calculadora`. Para compilar solo esa no hace falta Qt: alcanza con el comando de `gcc` de más arriba.
+
+Se puede escribir con el teclado o con los botones; `Enter` o `=` calculan. El separador decimal es siempre el punto.
 
 ## Configuración del editor (clangd)
 

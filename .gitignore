@@ -2,3 +2,4 @@ calculadora
 *.o
 *.pdf
 *.typ
+build/

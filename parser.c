@@ -17,6 +17,8 @@ typedef struct Parser {
   Lexer lexer;
   Token actual;
   int hasError;
+  char *error; // dónde escribir el mensaje (memoria de quien llama)
+  size_t tamError;
 } Parser;
 
 // Prototipos de las reglas que se usan antes de estar definidas.
@@ -49,18 +51,19 @@ static int isLastToken(Parser *parser) {
   return parser->actual.tipo == TokenType_EOF;
 }
 
-// Imprime el error y levanta la bandera.
-// Solo se imprime el PRIMER error: el parser no se detiene, y lo que sigue
+// Guarda el mensaje de error y levanta la bandera.
+// Solo se guarda el PRIMER error: el parser no se detiene, y lo que sigue
 // suele fallar en cadena (errores en cascada) con mensajes que confunden.
 static void reportError(Parser *parser, const char *errMsg) {
   if (parser->hasError) // evita error en cascada
     return;
   if (isLastToken(parser)) {
     // el lexema de EOF está vacío: "cerca de ''" no diría nada
-    fprintf(stderr, "Error: %s al final de la entrada\n", errMsg);
+    snprintf(parser->error, parser->tamError, "%s al final de la entrada",
+             errMsg);
   } else {
-    fprintf(stderr, "Error: %s cerca de '%.*s'\n", errMsg,
-            (int)parser->actual.lexema.count, parser->actual.lexema.data);
+    snprintf(parser->error, parser->tamError, "%s cerca de '%.*s'", errMsg,
+             (int)parser->actual.lexema.count, parser->actual.lexema.data);
   }
   parser->hasError = 1;
 }
@@ -165,7 +168,17 @@ static Expr *expresion(Parser *parser) {
 // ---------------------------------------------------------------------------
 
 Expr *parsear(const char *entrada) {
+  char error[512];
+  Expr *arbol = parsearConError(entrada, error, sizeof(error));
+  if (arbol == NULL)
+    fprintf(stderr, "Error: %s\n", error);
+  return arbol;
+}
+
+Expr *parsearConError(const char *entrada, char *error, size_t tamError) {
   Parser parser = {0};
+  parser.error = error;
+  parser.tamError = tamError;
   parser.lexer.start = entrada;
   parser.lexer.current = entrada;
 
